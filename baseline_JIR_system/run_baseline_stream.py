@@ -9,7 +9,7 @@ from llms.claude import call_claude
 from llms.gpt import call_gpt
 from llms.deepseek_r1 import call_deepseek_r1
 
-call_models = {"gpt-4o": partial(call_gpt, model_id="gpt-4o"), "DeepSeek-V3-0324": partial(call_deepseek_r1, model_id="DeepSeek-V3-0324"), "claude-3-7": partial(call_claude, model_id="arn:aws:bedrock:us-east-2:<ACCOUNT-NUMBER>:inference-profile/us.anthropic.claude-3-7-sonnet-20250219-v1:0")}
+call_models = {"gpt-4o": partial(call_gpt, model_id="gpt-4o"), "DeepSeek-V3-0324": partial(call_deepseek_r1, model_id="DeepSeek-V3-0324"), "claude-3-7": partial(call_claude, model_id="arn:aws:bedrock:us-east-<ACCOUNT-NUMBER:inference-profile/us.anthropic.claude-3-7-sonnet-20250219-v1:0")}
 
 parser = argparse.ArgumentParser()
 
