@@ -19,7 +19,7 @@ JIR-Arena is a multimodal dataset of 34 lectures and conference talks with LLM-s
 | `data/benchmark_ground_truth/` | Information needs with graded reference documents |
 | `data/baseline_runs/` | Evaluation results of the four baseline systems on each scene |
 
-The knowledge bases for the information retrieval stage are on [Hugging Face](https://huggingface.co/datasets/EmpathYang/JIR-Arena).
+The knowledge bases for the information retrieval stage are on [Hugging Face](https://huggingface.co/datasets/EmpathYang/JIR-Arena). The papers and the textbook are given as links in `knowledge_bases/sources.jsonl`; their text is not redistributed, and quotes from them are left empty in `llm_quality_check`. The evaluation does not use these fields.
 
 ## Evaluation
 
