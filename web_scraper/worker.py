@@ -302,15 +302,15 @@ def startPDFScrape():
     return {"message": all_data[pdf_url]}, 200
 
 if __name__ == "__main__":
-    CURRENT_DIR = "/home/key4/JIRArena-exp"
+    CURRENT_DIR = os.getcwd()
     def load_jsonl(filepath):
         data = []
         with open(filepath, 'r', encoding='utf-8') as f:
             for line in f:
-                if line.strip():  # 跳过空行
+                if line.strip():  # skip blank lines
                     data.append(json.loads(line))
         return data
-    json_list = load_jsonl('/home/key4/JIRArena-exp/data/metainfo/filtered/entries_lectures.jsonl')
+    json_list = load_jsonl(os.path.join(CURRENT_DIR, 'data/scene_metainfo/lecture.jsonl'))
     for json_obj in json_list:
         video_link = json_obj["url"]
         youtube_id = video_link.split("watch?v=")[1]

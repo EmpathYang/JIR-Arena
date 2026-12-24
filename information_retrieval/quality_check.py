@@ -78,7 +78,7 @@ def extract_json_from_response(response: str, attempts=1) -> dict:
                     print(fixed_str)
                     json_filepath = input("Input manually created json obj dir: ")
                     if json_filepath.strip() == "":
-                        json_filepath = "/home/key4/trash.json"
+                        json_filepath = "trash.json"
                     return json.load(open(json_filepath, "r"))
                 else:
                     print("❌ Failed to parse JSON:", e)

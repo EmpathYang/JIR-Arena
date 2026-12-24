@@ -1,6 +1,7 @@
+# no authentication: only publish this port on localhost (docker run -p 127.0.0.1:9200:9200)
 plugins.security.disabled: true
 
-# set because disk space on TIMAN is under 10% free
+# allow indexing when the disk is nearly full
 cluster.routing.allocation.disk.watermark.high: "98%"
 cluster.routing.allocation.disk.watermark.low: "95%"
 cluster.routing.allocation.disk.watermark.flood_stage: "99%"
@@ -10,6 +11,6 @@ http.port: 9200
 # set because otherwise it maps to an internal localhost
 network.host: 0.0.0.0
 
-# set because cannot change vm.max_count without sudo
+# avoids having to change vm.max_map_count on the host
 # see https://github.com/docker/for-win/issues/5202#issuecomment-636028670
 discovery.type: single-node

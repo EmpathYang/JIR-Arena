@@ -65,7 +65,7 @@ if False:
 if False:
     all_ids_in_data = []
     # set up all data paths
-    data_path = "/shared/jir-arena/jsonl/"
+    data_path = "knowledge_bases/"
     #data_sources = ["arxiv/arxiv-metadata-oai-snapshot-Apr21.jsonl", "wikipedia/kilt_knowledgesource-Apr21.jsonl"]
     # add papers
     #papers = glob.glob(data_path + "paper/*")

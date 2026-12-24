@@ -7,7 +7,7 @@ import os
 
 
 # set up all data paths
-data_path = "/shared/jir-arena/jsonl/"
+data_path = "knowledge_bases/"
 #data_sources = ["arxiv/arxiv-metadata-oai-snapshot-Apr21.jsonl", "wikipedia/kilt_knowledgesource-Apr21.jsonl"]
 # add papers
 #papers = glob.glob(data_path + "paper/*")
@@ -58,7 +58,7 @@ Textbook line: {"id": "paper-textdatabook/front.jsonl/0", "contents": "informati
 
     
 SUM: 8,616,443
-Reported: 8,616,420 (http://timan108.cs.illinois.edu:9200/baseline_index/_count)
+Reported: 8,616,420 (/baseline_index/_count)
 
 -23 for blank line endings?
 

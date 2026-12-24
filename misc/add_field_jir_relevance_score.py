@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 
 
 # Directory containing Excel files
-directory = "analysis/HV V2/"
+directory = "annotations/"
 
 judgments = {}
 

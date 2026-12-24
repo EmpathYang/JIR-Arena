@@ -57,7 +57,7 @@ def search_api_arxiv(query, num_search_results=10):
     """
     Basic keyword serarch
     """
-    domain = "http://timan108.cs.illinois.edu:9200"
+    domain = "http://localhost:9200"
 
     index_name = "/baseline_index"
 
