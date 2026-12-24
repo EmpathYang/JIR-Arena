@@ -135,7 +135,7 @@ class JIREvaluator:
             Dictionary containing precision metric and detail counts
         """
         def candidate_key(candidate):
-            return (candidate["question"], candidate["start_time"], candidate["end_time"])
+            return (candidate["question"], candidate.get("start_time"), candidate.get("end_time"))
 
         # Create a set of all unique candidate queries that were matched
         matched_candidates = set()
