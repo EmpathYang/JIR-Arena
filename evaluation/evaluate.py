@@ -319,7 +319,7 @@ class JIREvaluator:
         for idx, matches in results.items():
             query = queries_to_match[idx]
             query_weight = query.get('likelihood_score', self.HUMAN_ANNOTATION_LIKELIHOOD_SCORE) / total_likelihood
-            matched_query_weight = query.get('likelihood_score', self.HUMAN_ANNOTATION_LIKELIHOOD_SCORE) / matched_total_likelihood
+            matched_query_weight = query.get('likelihood_score', self.HUMAN_ANNOTATION_LIKELIHOOD_SCORE) / matched_total_likelihood if matched_total_likelihood > 0 else 0.0
             
             # If no matches found, score is 0
             if not matches:
@@ -374,6 +374,11 @@ class JIREvaluator:
             all_avg_scores.append(time_scores['avg_time_match'])
         
         def compute_time_error(timeliness_score, delta):
+            # No match at all: the time error is undefined
+            if timeliness_score <= 0:
+                return None
+            # Weights may sum to slightly more than 1 in floating point
+            timeliness_score = min(timeliness_score, 1.0)
             return math.sqrt(-math.log(timeliness_score)*(2*(delta ** 2)))
         
         customed_compute_time_error = partial(compute_time_error, delta=fuzzy_sentence_interval*self.SENTENCE_DURATION)
