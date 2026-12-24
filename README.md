@@ -44,7 +44,7 @@ Relevance and timeliness are averaged over the matched needs with equal weights,
 |---|---|---|---|---|---|---|
 | GPT-4o | 0.406 | 0.694 | 0.137 | 0.752 | 0.545 | 0.731 |
 | DeepSeek-V3 | 0.396 | 0.716 | 0.130 | 0.737 | 0.548 | 0.719 |
-| Claude 3.7 Sonnet | 0.327 | 0.696 | 0.143 | 0.677 | 0.546 | 0.664 |
+| Claude 3.7 Sonnet | 0.327 | 0.697 | 0.143 | 0.677 | 0.546 | 0.664 |
 | Gemini 2.0 Flash | 0.429 | 0.694 | 0.131 | 0.754 | 0.573 | 0.736 |
 
 ## Citation

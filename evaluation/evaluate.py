@@ -24,6 +24,9 @@ class JIREvaluator:
         self.model = SentenceTransformer('all-MiniLM-L6-v2')
 
         self.SENTENCE_DURATION = SENTENCE_DURATION
+        # Default weight of a need. The released ground truth has no
+        # `likelihood_score` field, so all needs get this weight and the
+        # weighted averages below are equal-weight averages.
         self.HUMAN_ANNOTATION_LIKELIHOOD_SCORE = HUMAN_ANNOTATION_LIKELIHOOD_SCORE
         
     def _check_time_overlap(self, q1_start: float, q1_end: float, 
@@ -131,17 +134,19 @@ class JIREvaluator:
         Returns:
             Dictionary containing precision metric and detail counts
         """
+        def candidate_key(candidate):
+            return (candidate["question"], candidate["start_time"], candidate["end_time"])
+
         # Create a set of all unique candidate queries that were matched
         matched_candidates = set()
         for matches in results.values():
             for candidate, _ in matches:
-                # Use a unique identifier for the candidate
-                candidate_id = candidate["question"]
-                matched_candidates.add(candidate_id)
+                # A system may ask the same question at different times
+                matched_candidates.add(candidate_key(candidate))
         
         # Calculate metrics
         total_candidates = len(candidate_queries)
-        matched_candidates_count = len(matched_candidates)
+        matched_candidates_count = sum(1 for candidate in candidate_queries if candidate_key(candidate) in matched_candidates)
         
         # Calculate precision
         precision = matched_candidates_count / total_candidates if total_candidates > 0 else 0
@@ -341,7 +346,9 @@ class JIREvaluator:
                 
                 for match, _ in matches:
                     match_start = match.get('start_time', 0.0)
-                    match_end = match.get('end_time', 0.0)    
+                    match_end = match.get('end_time')
+                    if match_end is None:
+                        match_end = match_start + 2 * self.SENTENCE_DURATION
                     
                     # Update best scores
                     best_start_match = min(best_start_match, match_start)
