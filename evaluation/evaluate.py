@@ -182,44 +182,25 @@ class JIREvaluator:
     
     def compute_ndcg(self, relevance_scores: List[int], ideal_scores: List[int], k: int = None) -> float:
         """
-        Compute Normalized Discounted Cumulative Gain (nDCG) for a list of relevance scores.
-        
+        Compute the standard Normalized Discounted Cumulative Gain, nDCG@k.
+
+        The gain of a document is its relevance score, and the discount at
+        rank i (starting from 1) is 1 / log2(i + 1).
+
         Args:
-            relevance_scores: List of relevance scores (higher is better)
+            relevance_scores: Relevance scores in ranked order (higher is better)
+            ideal_scores: Relevance scores of all judged documents, sorted in descending order
             k: Number of items to consider (if None, consider all)
-            
+
         Returns:
             nDCG score between 0 and 1
         """
-        if not relevance_scores:
-            return 0.0
-        
-        if k is not None:
-            if k < len(relevance_scores):
-                relevance_scores = relevance_scores[:k]
-            elif k > len(relevance_scores):
-                relevance_scores.extend([0] * (k - len(relevance_scores)))
-            if k < len(ideal_scores):
-                ideal_scores = ideal_scores[:k]
-            elif k > len(ideal_scores):
-                ideal_scores.extend([0] * (k - len(ideal_scores)))
-        
-        # Calculate DCG
-        dcgs = [relevance_scores[0]]
-        dcg = relevance_scores[0]
-        for i, score in enumerate(relevance_scores[1:], start=2):
-            dcg += score / np.log2(i)
-            dcgs.append(dcg)
-        
-        # Calculate ideal DCG (sorted relevance scores)
-        idcgs = [ideal_scores[0]]
-        idcg = ideal_scores[0]
-        for i, score in enumerate(ideal_scores[1:], start=2):
-            idcg += score / np.log2(i)
-            idcgs.append(idcg)
-                
-        # Return nDCG
-        return sum(dcgs) / sum(idcgs) / len(idcgs)
+        def dcg(scores):
+            scores = np.asarray(scores if k is None else scores[:k], dtype=float)
+            return float(np.sum(scores / np.log2(np.arange(2, len(scores) + 2))))
+
+        idcg = dcg(ideal_scores)
+        return dcg(relevance_scores) / idcg if idcg > 0 else 0.0
 
     def evaluate_relevance(
         self,
@@ -599,9 +580,13 @@ if __name__ == "__main__":
             evaluation_output_filepath = os.path.join(f"{EVALUATION_OUTPUT_DIR}_{model_id}/{youtube_id}.json")
             if os.path.exists(evaluation_output_filepath):
                 continue
-            if not os.path.exists(f"{EVALUATION_GROUND_TRUTH_DIR}/{youtube_id}/jir_references_relevance_score.jsonl"):
+            # Released layout first, then the layout of the construction pipeline
+            ground_truth_filepath = os.path.join(EVALUATION_GROUND_TRUTH_DIR, f"{youtube_id}.jsonl")
+            if not os.path.exists(ground_truth_filepath):
+                ground_truth_filepath = os.path.join(EVALUATION_GROUND_TRUTH_DIR, youtube_id, "jir_references_relevance_score.jsonl")
+            if not os.path.exists(ground_truth_filepath):
                 continue
-            queries_to_match = load_jsonl(f"{EVALUATION_GROUND_TRUTH_DIR}/{youtube_id}/jir_references_relevance_score.jsonl")
+            queries_to_match = load_jsonl(ground_truth_filepath)
             candidate_queries = json.load(open(os.path.join(f"{EVALUATION_INPUT_DIR}_{model_id}", filename), "r"))["needs"]
             similarity_threshold = 0.55
             fuzzy_sentence_interval = 1

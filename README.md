@@ -1,26 +1,59 @@
 # JIR-Arena
 
-> Code for paper [JIR-Arena: The First Benchmark Dataset for Just-in-time Information Recommendation]().
+> Code for the paper [JIR-Arena: A Preliminary Analysis of LLM-Simulated Information Needs for Just-in-time Information Recommendation](https://arxiv.org/abs/2505.13550).
 
-Just-in-time Information Recommendation (JIR) is a service that delivers the most relevant information precisely when users need it the most. It plays a critical role in filling users’ information gaps during pivotal moments like those in learning, work, and social interactions, thereby enhancing decision-making quality and life efficiency with minimal user effort. 
+Just-in-time Information Recommendation (JIR) delivers relevant information at the moment users need it, during activities such as learning, work, and social interactions. We formally define the JIR task and its evaluation metrics, and present a preliminary analysis of whether large language models (LLMs) can simulate the information needs that evaluating a JIR system requires.
 
-Recent device-efficient deployment of performant foundation models and the proliferation of intelligent wearable devices have made the realization of always-on JIR assistants feasible. However, despite the potential of JIR systems to transform our daily life, there has been no prior systematic effort to formally define JIR tasks or establish evaluation frameworks. 
+JIR-Arena is a multimodal dataset of 34 lectures and conference talks with LLM-simulated information needs and a small sample of human-annotated needs. It supports evaluating whether JIR systems i) infer information needs, ii) provide timely and relevant recommendations, and iii) avoid irrelevant content. On nine scenes annotated by four people, the simulated needs cover 28% of the human needs. Scores on JIR-Arena measure agreement with simulated needs; they do not measure how often a system anticipates the questions of individual users.
 
-To bridge this gap, we present the first comprehensive mathematical definition of JIR tasks and their associated evaluation metrics. Furthermore, we introduce JIR-Arena, the first multimodal JIR benchmark dataset with diverse and information-request-intensive scenarios, designed to evaluate JIR systems across multiple dimensions, including whether they can i) accurately infer user information needs, ii) provide timely and helpfully relevant recommendations, and iii) effectively avoid the inclusion of irrelevant content that might distract users. 
+## Contents
 
-Additionally, we implement a baseline JIR system that processes multimodal sensory information streams consistent with user inputs and provides real-time JIR instances. Our evaluation of the baseline on JIR-Arena reveals that while large foundation model-based JIR systems can simulate user needs with reasonable recall, they struggle with precision and effective content retrieval.
+| Path | Content |
+|---|---|
+| `user_information_need_simulation/`, `prompts/`, `script.sh` | Simulation of information needs with LLMs |
+| `information_retrieval/`, `web_scraper/` | Completion of JIR instances through information retrieval |
+| `baseline_JIR_system/` | Baseline JIR systems |
+| `evaluation/` | Evaluation metrics |
+| `data/scene_metainfo/` | Metadata of the 34 scenes |
+| `data/transcripts/`, `data/narratives/` | Video transcripts and narratives |
+| `data/benchmark_ground_truth/` | Information needs with graded reference documents |
+| `data/baseline_runs/` | Evaluation results of the four baseline systems on each scene |
 
-In summary, this code repo includes the implementation of:
+The knowledge bases for the information retrieval stage are on [Hugging Face](https://huggingface.co/datasets/EmpathYang/JIR-Arena).
 
-* The user information need simulation with AI models.
-* The JIR instance completion through information retrieval.
-* The baseline JIR systems.
-* The evaluation metrics.
+## Evaluation
 
-Additionally, it includes crucial data including:
-* The metainfo of scenes in JIR-Arena.
-* Video trancripts and narratives.
-* The benchmark ground truth.
-* Baseline runs.
+```bash
+pip install -r requirements.txt
+python evaluation/evaluate.py \
+    --evaluation_input_dir <predictions> \
+    --evaluation_output_dir <results> \
+    --evaluation_ground_truth_dir data/benchmark_ground_truth
+python evaluation/summary_statistics.py --evaluation_output_dir <results>
+```
 
-You can find our knowledge bases for the information retrieval stage [here](https://huggingface.co/datasets/EmpathYang/JIR-Arena).
+The scripts read the predictions of each system from `<predictions>_<model>/<youtube_id>.json` and write the scores to `<results>_<model>/<youtube_id>.json`, where `<model>` is `gpt-4o`, `DeepSeek-V3-0324`, `claude-3-7`, or `gemini`.
+
+- **Matching**: a prediction matches a ground truth need when their time intervals overlap, after extending the ground truth interval by 5 seconds on both sides, and the cosine similarity of the two questions is at least 0.55.
+- **Relevance**: standard nDCG@10 over the reference documents of the matched predictions, ordered by similarity to the ground truth need. Documents without a grade count as 0.
+- **Timeliness**: a Gaussian kernel with a standard deviation of 10 seconds, with weight 0.9 on the start time and 0.1 on the end time.
+
+Relevance and timeliness are averaged over the matched needs with equal weights, and all scores are averaged over scenes weighted by duration.
+
+| Model | Recall | Precision | Relevance | Start | End | Timeliness |
+|---|---|---|---|---|---|---|
+| GPT-4o | 0.406 | 0.694 | 0.137 | 0.752 | 0.545 | 0.731 |
+| DeepSeek-V3 | 0.396 | 0.716 | 0.130 | 0.737 | 0.548 | 0.719 |
+| Claude 3.7 Sonnet | 0.327 | 0.696 | 0.143 | 0.677 | 0.546 | 0.664 |
+| Gemini 2.0 Flash | 0.429 | 0.694 | 0.131 | 0.754 | 0.573 | 0.736 |
+
+## Citation
+
+```bibtex
+@article{yang2025jirarena,
+  title   = {JIR-Arena: A Preliminary Analysis of LLM-Simulated Information Needs for Just-in-time Information Recommendation},
+  author  = {Yang, Ke and Ros, Kevin and Senthil Kumar, Shankar Kumar and Zhai, ChengXiang},
+  journal = {arXiv preprint arXiv:2505.13550},
+  year    = {2025}
+}
+```
